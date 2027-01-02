@@ -672,6 +672,45 @@ namespace Mapster.Tests
             result.Next.Id.ShouldBe(20);
         }
 
+        /// <summary>
+        /// https://github.com/MapsterMapper/Mapster/issues/1079
+        /// </summary>
+        [TestMethod]
+        public void EndlessCircularReferenceToRecordThrows()
+        {
+            var config = new TypeAdapterConfig();
+            config.Default.PreserveReference(true);
+
+            var source = new Source1079 { Id = 1, Next = new Source1079 { Id = 2 } };
+            source.Next.Next = source;
+
+            var exception = Should.Throw<InvalidOperationException>(() => source.Adapt<Record1079>(config));
+            exception.Message.ShouldContain("Record1079");
+            exception.Message.ShouldContain("DestinationAsClass");
+
+            exception = Should.Throw<InvalidOperationException>(() => source.Adapt<ClassWithCtor1079>(config));
+            exception.Message.ShouldNotContain("DestinationAsClass"); // it is not a record
+        }
+
+        /// <summary>
+        /// https://github.com/MapsterMapper/Mapster/issues/1079
+        /// </summary>
+        [TestMethod]
+        public void LongChainOfRecordsIsNotEndless()
+        {
+            var config = new TypeAdapterConfig();
+            config.Default.PreserveReference(true);
+
+            Source1079 source = null;
+            for (var i = 200; i > 0; i--)
+                source = new Source1079 { Id = i, Next = source };
+
+            var count = 0;
+            for (var record = source.Adapt<Record1079>(config); record != null; record = record.Next)
+                record.Id.ShouldBe(++count);
+            count.ShouldBe(200);
+        }
+
         #region NowNotWorking
 
         /// <summary>
@@ -704,6 +743,24 @@ namespace Mapster.Tests
         public int Id { get; set; }
         public Source1079 Next { get; set; }
         public List<Source1079> Items { get; set; }
+    }
+
+    public record Record1079
+    {
+        public int Id { get; init; }
+        public Record1079 Next { get; init; }
+    }
+
+    public class ClassWithCtor1079
+    {
+        public ClassWithCtor1079(int id, ClassWithCtor1079 next)
+        {
+            Id = id;
+            Next = next;
+        }
+
+        public int Id { get; }
+        public ClassWithCtor1079 Next { get; }
     }
 
     [AdaptWith(AdaptDirectives.DestinationAsClass)]

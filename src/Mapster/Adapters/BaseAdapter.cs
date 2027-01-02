@@ -281,16 +281,22 @@ namespace Mapster.Adapters
                         var refAssign = Expression.Assign(
                             Expression.Property(references, indexer, key),
                             Expression.Convert(result, typeof(object)));
+                        var creation = set;
+                        var index = assignActions.IndexOf(assign);
                         //records are immutable, and the code that Mapster.Tool generates can't set required members after the object initializer
                         if (set is MemberInitExpression init && init.Type == result.Type
                             && !arg.DestinationType.IsRecordType()
                             && !arg.Context.Config.SelfContainedCodeGeneration)
                         {
-                            var index = assignActions.IndexOf(assign);
                             assignActions.RemoveAt(index);
                             assignActions.InsertRange(index, SetMembersAfterReference(init, result, refAssign));
+                            creation = init.NewExpression;
                         }
                         assignActions.Add(refAssign);
+
+                        //scope.BeginCreation(key, mapping);
+                        if (MapsMembers(creation) && !arg.Context.Config.SelfContainedCodeGeneration)
+                            assignActions.Insert(index, Expression.Call(scope, nameof(MapContextScope.BeginCreation), null, key, Expression.Constant(new object())));
 
                         var usingBody = Expression.Block(
                             new[] { cache, references, key, result },
@@ -322,6 +328,16 @@ namespace Mapster.Adapters
 
             blocks.Add(Expression.Label(label, arg.DestinationType.CreateDefault()));
             return Expression.Block(vars, blocks);
+        }
+
+        /// <summary>
+        /// Everything but "new TDestination()" and "destination ?? new TDestination()" can map members, and so the same source again.
+        /// </summary>
+        private static bool MapsMembers(Expression creation)
+        {
+            if (creation.NodeType == ExpressionType.Coalesce)
+                creation = ((BinaryExpression)creation).Right;
+            return !(creation is NewExpression constructor && constructor.Arguments.Count == 0);
         }
 
         /// <summary>

@@ -29,6 +29,10 @@ namespace Mapster
         private Dictionary<ReferenceTuple, object>? _references;
         public Dictionary<ReferenceTuple, object> References => _references ??= new Dictionary<ReferenceTuple, object>();
 
+        //see MapContextScope.BeginCreation
+        internal int CreationDepth { get; set; }
+        internal HashSet<(ReferenceTuple, object, int)>? Creations { get; set; }
+
         private Dictionary<string, object>? _parameters;
         public Dictionary<string, object> Parameters => _parameters ??= new Dictionary<string, object>();
     }

@@ -17,7 +17,7 @@ NOTE: in Mapster setting is per type pair, not per hierarchy (see [**Configurati
 
 NOTE: you might need to use `MaxDepth`. `PreserveReference` doesn't support EF Query (`ProjectTo`)
 
-NOTE: [records](xref:Mapster.Mapping.DataTypes.Records#mapping-a-record-like-a-class) are treated as immutable, so a circular reference to a record needs `[AdaptWith(AdaptDirectives.DestinationAsClass)]` as well.
+NOTE: [records](xref:Mapster.Mapping.DataTypes.Records#mapping-a-record-like-a-class) are treated as immutable, so a circular reference to a record needs `[AdaptWith(AdaptDirectives.DestinationAsClass)]` as well. Without it, the mapping throws an `InvalidOperationException`, because the members of the record are needed to create it. The same applies to a class that gets the reference in its constructor.
 
 ## MaxDepth
 
