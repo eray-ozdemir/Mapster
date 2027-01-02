@@ -222,6 +222,9 @@ namespace Mapster
 
             if(RecordTypeIdentityHelper.IsDirectiveTagret(type)) // added Support work from custom Attribute
                 return true;
+
+            if (RecordTypeIdentityHelper.IsClassDirectiveTarget(type))
+                return false;
           
             #region SupportingСurrentBehavior for Config Clone and Fork 
 
