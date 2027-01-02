@@ -17,6 +17,8 @@ NOTE: in Mapster setting is per type pair, not per hierarchy (see [**Configurati
 
 NOTE: you might need to use `MaxDepth`. `PreserveReference` doesn't support EF Query (`ProjectTo`)
 
+NOTE: [records](xref:Mapster.Mapping.DataTypes.Records#mapping-a-record-like-a-class) are treated as immutable, so a circular reference to a record needs `[AdaptWith(AdaptDirectives.DestinationAsClass)]` as well.
+
 ## MaxDepth
 
 Rather than `PreserveReference`, you could also try `MaxDepth`. `MaxDepth` will map until it reaches the defined limit. Unlike `PreserveReference`, `MaxDepth` also works with queryable projection.

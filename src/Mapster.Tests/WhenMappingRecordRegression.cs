@@ -634,6 +634,44 @@ namespace Mapster.Tests
             });
         }
 
+        /// <summary>
+        /// https://github.com/MapsterMapper/Mapster/issues/1079
+        /// </summary>
+        [TestMethod]
+        public void RecordMappedAsClassPreservesCircularReference()
+        {
+            var config = new TypeAdapterConfig();
+            config.Default.PreserveReference(true);
+
+            var source = new Source1079 { Id = 1 };
+            source.Next = source;
+            source.Items = new List<Source1079> { source };
+
+            var result = source.Adapt<RecordAsClass1079>(config);
+
+            result.Id.ShouldBe(1);
+            result.Next.ShouldBeSameAs(result);
+            result.Items[0].ShouldBeSameAs(result);
+        }
+
+        /// <summary>
+        /// https://github.com/MapsterMapper/Mapster/issues/1079
+        /// </summary>
+        [TestMethod]
+        public void RecordMappedAsClassIsUpdatedInPlace()
+        {
+            var nested = new RecordAsClass1079 { Id = 2 };
+            var destination = new RecordAsClass1079 { Id = 1, Next = nested };
+            var source = new Source1079 { Id = 10, Next = new Source1079 { Id = 20 } };
+
+            var result = source.Adapt(destination);
+
+            result.ShouldBeSameAs(destination);
+            result.Id.ShouldBe(10);
+            result.Next.ShouldBeSameAs(nested);
+            result.Next.Id.ShouldBe(20);
+        }
+
         #region NowNotWorking
 
         /// <summary>
@@ -660,6 +698,21 @@ namespace Mapster.Tests
 
 
     #region TestClasses
+
+    public class Source1079
+    {
+        public int Id { get; set; }
+        public Source1079 Next { get; set; }
+        public List<Source1079> Items { get; set; }
+    }
+
+    [AdaptWith(AdaptDirectives.DestinationAsClass)]
+    public record RecordAsClass1079
+    {
+        public int Id { get; init; }
+        public RecordAsClass1079 Next { get; init; }
+        public List<RecordAsClass1079> Items { get; init; }
+    }
 
     public class Source833
     {

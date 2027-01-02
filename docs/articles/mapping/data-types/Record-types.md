@@ -67,6 +67,31 @@ record MultiCtorRecord
 }
 ```
 
+#### Mapping a record like a class
+
+Add `[AdaptWith(AdaptDirectives.DestinationAsClass)]` to a record that should not be treated as immutable. It is then mapped like a class: mapping to an existing object changes that object, and [`PreserveReference`](xref:Mapster.Settings.ObjectReferences) works for circular references.
+
+Example: 
+
+```csharp
+[AdaptWith(AdaptDirectives.DestinationAsClass)]
+record NodeDto
+{
+    public int Id { get; init; }
+    public NodeDto? Next { get; init; }
+}
+
+var node = new Node { Id = 1 };
+node.Next = node;
+
+TypeAdapterConfig<Node, NodeDto>.NewConfig().PreserveReference(true);
+
+var result = node.Adapt<NodeDto>();
+
+// result.Next is the same object as result
+
+```
+
 # [v7.4.0](#tab/Records-v7-4-0)
 
 >[!NOTE]

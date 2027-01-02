@@ -56,5 +56,13 @@ namespace Mapster.Utils
 
             return false;
         }
+
+        /// <summary>
+        /// Records with this directive are not immutable for Mapster, they are mapped like other classes.
+        /// </summary>
+        public static bool IsClassDirectiveTarget(Type type)
+        {
+            return type.GetCustomAttributes<AdaptWithAttribute>().FirstOrDefault()?.AdaptDirective == AdaptDirectives.DestinationAsClass;
+        }
     }
 }
